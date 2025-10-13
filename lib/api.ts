@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_BASE_URL = "http://localhost:5229/api";
+const API_BASE_URL = "https://localhost:7284/api";
 
 export interface LoginData {
   email: string;
@@ -37,3 +37,19 @@ export const authAPI = {
     return response.data;
   },
 };
+
+export const lookupAPI = {
+  getCategories: async () => {
+    const response = await api.get("/Lookup/categories");
+    return response.data;
+  },
+  getRoles: async () => {
+    const response = await api.get("/Lookup/roles");
+    return response.data;
+  }
+}
+
+
+//when creating a project we need the user id or anytihing that can link it to the user (foreign key)
+//what i'll do
+//get the token from local storage extract the user information from it and send it with the API

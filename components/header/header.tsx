@@ -1,13 +1,31 @@
 "use client";
+import userSession from "@/store/store";
+import Link from "next/link";
 import { useState, useEffect } from "react";
+import { Button } from "../ui/button";
+
+type User = {
+  Email: string | null,
+}
 
 const Header = () => {
-  const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
+  const [userData, setUserData] = useState<User | null>();
+  const token = userSession(state => state.accessToken);
+  const user = userSession(state => state.user);
+  const isUserLoggedIn = !!token;
 
   useEffect(() => {
-    const token = localStorage.getItem("accessToken");
-    setIsUserLoggedIn(!!token);
-  }, []);
+    setUserData(user);
+  }, [user]);
+
+  const onLogOut = () => {
+    try {
+      userSession.getState().logout();
+    }
+    catch (e) {
+      console.log(e);
+    }
+  }
 
   return isUserLoggedIn ? (
     <div className="w-full py-6 px-2 flex justify-between items-center h-[8dvh]">
@@ -20,22 +38,23 @@ const Header = () => {
       <div className="flex">
         {/* contents */}
         <ul className="flex gap-4 cursor-pointer">
-          <li className="hover:scale-[1.095] transition-all ease-in-out duration-100 hover:bg-[#1A1A1A] rounded-md hover:text-[#fff] py-1 px-2 text-sm">
+          <Link href={''} className="hover:scale-[1.095] transition-all ease-in-out duration-100 hover:bg-[#1A1A1A] rounded-md hover:text-[#fff] py-1 px-2 text-sm">
             Dashboard
-          </li>
-          <li className="hover:scale-[1.095] transition-all ease-in-out duration-100 hover:bg-[#1A1A1A] rounded-md hover:text-[#fff] py-1 px-2 text-sm">
+          </Link>
+          <Link href={'/projects'} className="hover:scale-[1.095] transition-all ease-in-out duration-100 hover:bg-[#1A1A1A] rounded-md hover:text-[#fff] py-1 px-2 text-sm">
             Projects
-          </li>
-          <li className="hover:scale-[1.095] transition-all ease-in-out duration-100 hover:bg-[#1A1A1A] rounded-md hover:text-[#fff] py-1 px-2 text-sm">
-            Campaign
-          </li>
-          <li className="hover:scale-[1.095] transition-all ease-in-out duration-100 hover:bg-[#1A1A1A] rounded-md hover:text-[#fff] py-1 px-2 text-sm">
+          </Link>
+          <Link href={''} className="hover:scale-[1.095] transition-all ease-in-out duration-100 hover:bg-[#1A1A1A] rounded-md hover:text-[#fff] py-1 px-2 text-sm">
+            Explore
+          </Link>
+          <Link href={''} className="hover:scale-[1.095] transition-all ease-in-out duration-100 hover:bg-[#1A1A1A] rounded-md hover:text-[#fff] py-1 px-2 text-sm">
             Profile
-          </li>
+          </Link>
         </ul>
       </div>
-      <div className="mr-2">
-        <h2>Hi, User</h2>
+      <div className="mr-2 flex justify-center items-center gap-4">
+        <h2>Hi, {userData?.Email}</h2>
+        <Button className="cursor-pointer" onClick={onLogOut}>Log out</Button>
       </div>
     </div>
   ) : (

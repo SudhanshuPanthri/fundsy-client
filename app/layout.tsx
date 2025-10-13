@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/header/header";
+import { NextSSRPlugin } from "@uploadthing/react/next-ssr-plugin";
+import { extractRouterConfig } from "uploadthing/server";
+import { ourFileRouter } from "./api/uploadthing/core";
+import AuthenticationWrapper from "@/components/authenticationWrapper/AuthenticationWrapper";
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -25,8 +29,13 @@ export default function RootLayout({
       <body
         className={`${poppins.className} antialiased bg-[#FFFFF0] text-[#1A1A1A]`}
       >
-        <Header />
-        {children}
+        <NextSSRPlugin
+          routerConfig={extractRouterConfig(ourFileRouter)}
+        />
+        <AuthenticationWrapper>
+          <Header />
+          {children}
+        </AuthenticationWrapper>
       </body>
     </html>
   );

@@ -3,6 +3,8 @@ import { useState } from "react";
 import { authAPI, LoginData } from "@/lib/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import userSession from "@/store/store";
+import { jwtDecode } from "jwt-decode";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,14 +22,33 @@ export default function LoginPage() {
     setError("");
     setSuccess("");
 
+
     try {
       const response = await authAPI.login(formData);
-      localStorage.setItem("accessToken", response.accessToken);
-      localStorage.setItem("refreshToken", response.refreshToken);
-      setSuccess("Login successful!");
-      router.push("/");
+
+      userSession.getState().setTokens(response.accessToken, response.refreshToken);
+
+      //i need to have a global state to store the user information
+      //i have zustand ready now i need to store the data
+      //okay so this is done
+      //now i need to decode the jwt and store the data of user
+      const accessToken = userSession.getState().accessToken;
+      const claimKey = process.env.NEXT_PUBLIC_Claim;
+
+      if (claimKey == undefined) {
+        throw new Error("Claim was not defined the environment");
+      }
+
+      if (accessToken != null) {
+        const decoded = jwtDecode<Record<string, any>>(accessToken);
+        userSession.getState().setUser({ Email: decoded[claimKey] });
+        router.push("/");
+      }
+      else {
+        router.push("/login");
+      }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError("Login failed (Please check email or password before continuing)"); //this message could be better 
     } finally {
       setLoading(false);
     }
