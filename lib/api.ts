@@ -1,3 +1,4 @@
+import userSession from "@/store/store";
 import axios from "axios";
 
 const API_BASE_URL = "https://localhost:7284/api";
@@ -17,6 +18,15 @@ export interface RegisterData {
 export interface TokenResponse {
   accessToken: string;
   refreshToken: string;
+}
+
+export interface Project {
+  title: string;
+  description: string;
+  goal: number;
+  catergory_id: number;
+  projectImage: string;
+  userEmail: string;
 }
 
 const api = axios.create({
@@ -49,7 +59,35 @@ export const lookupAPI = {
   }
 }
 
-
 //when creating a project we need the user id or anytihing that can link it to the user (foreign key)
 //what i'll do
 //get the token from local storage extract the user information from it and send it with the API
+export const projectAPI = {
+  createProject: async (data: Project): Promise<Project> => {
+    const token = userSession.getState().accessToken;
+
+    if (token === null) {
+      throw new Error("User is not authenticated");
+    }
+    const response = await api.post("/Project/create", data, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    return response.data;
+  },
+  getAllProjects: async () => {
+    const token = userSession.getState().accessToken;
+
+    if (token === null) {
+      throw new Error("User is not authenticated");
+    }
+    const response = await api.get("/Project/all", {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    return response.data;
+  }
+}
+

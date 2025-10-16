@@ -1,9 +1,18 @@
+import userSession from "@/store/store";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
 
 const f = createUploadthing();
 
-const auth = (req: Request) => ({ id: "fakeId" }); // Fake auth function
+const auth = (req: Request) => {
+    const email = req.headers.get("x-user-email");
+    //enhancement send access token and detockenize it and get user email from it
+    if (!email) {
+        throw new UploadThingError("Unauthorized: No email provided in headers");
+    }
+
+    return { email };
+}
 
 // FileRouter for your app, can contain multiple FileRoutes
 export const ourFileRouter = {
@@ -22,21 +31,15 @@ export const ourFileRouter = {
         .middleware(async ({ req }) => {
             // This code runs on your server before upload
             const user = await auth(req);
-
             // If you throw, the user will not be able to upload
             if (!user) throw new UploadThingError("Unauthorized");
 
             // Whatever is returned here is accessible in onUploadComplete as `metadata`
-            return { userId: user.id };
+            return { email: user.email };
         })
         .onUploadComplete(async ({ metadata, file }) => {
-            // This code RUNS ON YOUR SERVER after upload
-            console.log("Upload complete for userId:", metadata.userId);
-
-            console.log("file url", file.ufsUrl);
-
             // !!! Whatever is returned here is sent to the clientside `onClientUploadComplete` callback
-            return { uploadedBy: metadata.userId };
+            return { uploadedBy: metadata.email, fileUrl: file.ufsUrl };
         }),
 } satisfies FileRouter;
 

@@ -27,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning={true}>
       <body
-        className={`${poppins.className} antialiased bg-[#FFFFF0] text-[#1A1A1A]`}
+        className={`${poppins.className} antialiased bg-[#FFFFF0] text-[#1A1A1A]`} suppressHydrationWarning={true}
       >
         <NextSSRPlugin
           routerConfig={extractRouterConfig(ourFileRouter)}

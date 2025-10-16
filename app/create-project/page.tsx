@@ -1,9 +1,10 @@
 "use client";
 
 import Uploader from '@/components/uploader/uploader';
-import { lookupAPI } from '@/lib/api';
+import { authAPI, lookupAPI, Project, projectAPI } from '@/lib/api';
 import { Upload } from 'lucide-react';
-import React, { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation';
+import React, { FormEvent, useEffect, useState } from 'react'
 
 type Category = {
     id: number,
@@ -12,12 +13,41 @@ type Category = {
 
 const CreateProject = () => {
     const [categories, setCategories] = useState<Category[]>([]);
+    const [data, setData] = useState<Project>({
+        title: "",
+        description: "",
+        goal: 0,
+        catergory_id: 0,
+        projectImage: "",
+        userEmail: ""
+    });
+
+    const router = useRouter();
+
+    const handleSubmit = async (e: FormEvent) => {
+        e.preventDefault();
+
+        try {
+            const response = await projectAPI.createProject(data);
+            setData({
+                title: "",
+                description: "",
+                goal: 0,
+                catergory_id: 0,
+                projectImage: "",
+                userEmail: ""
+            })
+            router.push('/projects');
+            console.log(response);
+        }
+        catch (e: any) {
+            console.log(e.message);
+        }
+    }
 
     const fetchCategories = async () => {
         const response = await lookupAPI.getCategories();
         setCategories(response);
-        console.log(response);
-        console.log(categories);
     }
 
     useEffect(() => {
@@ -43,12 +73,16 @@ const CreateProject = () => {
                     <h1 className="text-2xl font-bold mb-8 uppercase tracking-wide text-center">
                         Create Project Of Your Dreams
                     </h1>
-                    <form onSubmit={() => { console.log("hello") }} className="space-y-6">
+                    <form onSubmit={handleSubmit} className="space-y-6">
                         <div>
                             <label className="block text-sm font-medium mb-2">Title</label>
                             <input
                                 required
                                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-base"
+                                value={data.title}
+                                onChange={(e) => {
+                                    setData({ ...data, title: e.target.value })
+                                }}
                             />
                         </div>
 
@@ -57,13 +91,17 @@ const CreateProject = () => {
                             <input
                                 required
                                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-base"
+                                value={data.description}
+                                onChange={(e) => {
+                                    setData({ ...data, description: e.target.value })
+                                }}
                             />
                         </div>
                         <div>
                             <label className="block text-sm font-medium mb-2">Category</label>
-                            <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-base">
+                            <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-base" >
                                 {categories.map((category) => (
-                                    <option key={category.id} value={category.id}>
+                                    <option key={category.id} value={category.id} onChange={(e) => { setData({ ...data, catergory_id: category.id }) }}>
                                         {category.category_name}
                                     </option>
                                 ))}
@@ -75,15 +113,24 @@ const CreateProject = () => {
                                 type="number"
                                 required
                                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-base"
+                                value={data.goal}
+                                onChange={(e) => {
+                                    setData({ ...data, goal: e.target.valueAsNumber })
+                                }}
                             />
                         </div>
                         <div className='text-[#000] flex items-center justify-center gap-2'>
                             <span>Make sure to upload a picture for your cause</span>
-                            {/* <Upload className='cursor-pointer'> */}
-                            <Uploader />
-                            {/* </Upload> */}
+                            <Uploader onUploadComplete={(url: string, email: string) => {
+                                setData((prevData) => ({
+                                    ...prevData,
+                                    projectImage: url,
+                                    userEmail: email
+                                }));
+                            }} />
                         </div>
 
+                        {/* need to disable button till file is not uploaded  */}
                         <button
                             type="submit"
                             // disabled={loading}

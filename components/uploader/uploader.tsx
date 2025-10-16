@@ -1,18 +1,26 @@
 "use client";
 
 import { UploadButton } from "@/src/utils/uploadthing";
+import userSession from "@/store/store";
 
-const Uploader = () => {
+type UploadProps = {
+    onUploadComplete: (url: string, email: string) => void;
+}
+
+const Uploader = ({ onUploadComplete }: UploadProps) => {
+    const email = userSession.getState().user?.Email || "";
+
     return (
         <UploadButton
             endpoint="imageUploader"
+            headers={{
+                "x-user-email": email,
+            }}
             onClientUploadComplete={(res) => {
-                // Do something with the response
-                console.log("Files: ", res);
+                onUploadComplete(res[0].serverData.fileUrl, res[0].serverData.uploadedBy);
                 alert("Upload Completed");
             }}
             onUploadError={(error: Error) => {
-                // Do something with the error.
                 alert(`ERROR! ${error.message}`);
             }}
         />
