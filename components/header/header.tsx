@@ -38,7 +38,7 @@ const Header = () => {
       <div className="flex">
         {/* contents */}
         <ul className="flex gap-4 cursor-pointer">
-          <Link href={''} className="hover:scale-[1.095] transition-all ease-in-out duration-100 hover:bg-[#1A1A1A] rounded-md hover:text-[#fff] py-1 px-2 text-sm">
+          <Link href={'/'} className="hover:scale-[1.095] transition-all ease-in-out duration-100 hover:bg-[#1A1A1A] rounded-md hover:text-[#fff] py-1 px-2 text-sm">
             Dashboard
           </Link>
           <Link href={'/projects'} className="hover:scale-[1.095] transition-all ease-in-out duration-100 hover:bg-[#1A1A1A] rounded-md hover:text-[#fff] py-1 px-2 text-sm">

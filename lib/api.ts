@@ -1,5 +1,6 @@
 import userSession from "@/store/store";
-import axios from "axios";
+import axios,{AxiosError,InternalAxiosRequestConfig} from "axios";
+import { toast } from "sonner"
 
 const API_BASE_URL = "https://localhost:7284/api";
 
@@ -20,6 +21,11 @@ export interface TokenResponse {
   refreshToken: string;
 }
 
+export interface RefreshTokenResponse{
+  email:string;
+  refreshToken:string;
+}
+
 export interface Project {
   title: string;
   description: string;
@@ -36,6 +42,62 @@ const api = axios.create({
   },
 });
 
+interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
+
+//need an interceptor for handling refreshing of the tokens the moment user encounter 401
+
+api.interceptors.request.use((config:InternalAxiosRequestConfig)=>{
+  const token=userSession.getState().accessToken;
+  if(token){
+    config.headers.Authorization=`Bearer ${token}`;
+  }
+  return config;
+},
+(error)=>Promise.reject(error)
+);
+
+api.interceptors.response.use((response)=>response, async(error:AxiosError)=>{
+  const originalRequest = error.config as CustomAxiosRequestConfig;
+
+  //Preventing Infinite Loop
+  if(error.response?.status===401 && !originalRequest._retry){
+    originalRequest._retry = true;
+    const {refreshToken}=userSession.getState();
+    const email=userSession.getState().user?.Email;
+
+    if(!refreshToken && !email){
+      return Promise.reject(error);
+    }
+
+    //TODO instead of email get the user id as well and store it in token as well
+
+    try{
+      const response=await axios.post(`${API_BASE_URL}/Auth/refresh-tokens`,{
+        email:email,
+        refreshToken:refreshToken
+      });
+
+      const {accessToken,refreshToken:string}=response.data;
+
+      //Updating the store
+      userSession.getState().setTokens(accessToken,refreshToken!);
+
+      //retry the original request with the new token
+      originalRequest.headers.set('Authorization', `Bearer ${accessToken}`);
+      return api(originalRequest);
+    }
+    catch(refreshError){
+        toast.error("Your Session has expired, Please Login Again!");
+        userSession.getState().logout?.();
+        return Promise.reject(refreshError);
+    }
+  }
+  return Promise.reject(error);
+})
+
+
 export const authAPI = {
   login: async (data: LoginData): Promise<TokenResponse> => {
     const response = await api.post("/Auth/login", data);
@@ -46,6 +108,10 @@ export const authAPI = {
     const response = await api.post("/Auth/register", data);
     return response.data;
   },
+  refreshTokens:async(data:RefreshTokenResponse):Promise<TokenResponse>=>{
+    const response=await api.post("/Auth/refresh-tokens",data);
+    return response.data;
+  }
 };
 
 export const lookupAPI = {
