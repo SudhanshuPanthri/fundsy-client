@@ -6,6 +6,7 @@ import { NextSSRPlugin } from "@uploadthing/react/next-ssr-plugin";
 import { extractRouterConfig } from "uploadthing/server";
 import { ourFileRouter } from "./api/uploadthing/core";
 import AuthenticationWrapper from "@/components/authenticationWrapper/AuthenticationWrapper";
+import { Toaster } from "@/components/ui/sonner"
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -35,6 +36,7 @@ export default function RootLayout({
         <AuthenticationWrapper>
           <Header />
           {children}
+          <Toaster />
         </AuthenticationWrapper>
       </body>
     </html>
